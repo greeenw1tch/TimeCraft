@@ -1,70 +1,104 @@
 import SwiftUI
 
 struct GoalsView: View {
-    @ObservedObject var timerService: GoalTimerService 
+    @ObservedObject var timerService: GoalTimerService
     @Binding var navigationState: NavigationState
 
     var body: some View {
-        if timerService.goals.isEmpty {
-            VStack {
-                Text("Нет добавленных задач")
-                    .font(.title2)
-                    .fontWeight(.semibold)
+        VStack(spacing: 0) {
+            if timerService.todayBlocks.isEmpty {
+                VStack(spacing: 14) {
+                    if timerService.goals.isEmpty {
+                        Text("Нет добавленных задач")
+                            .font(.title2)
+                            .fontWeight(.semibold)
 
-                Button(action: {
-                    navigationState = .configuration
-                }) {
-                    HStack {
-                        Image(systemName: "wrench")
-                            .resizable()
-                            .frame(width: 20, height: 20)
-                            .foregroundColor(.gray)
-                        Text("Настроить задачи")
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                }
-                .buttonStyle(PlainButtonStyle())
-                .background(Color.blue.opacity(0.1))
-                .cornerRadius(8)
-                .onHover { hovering in
-                    if hovering {
-                        NSCursor.pointingHand.push()
+                        Button(action: {
+                            navigationState = .configuration
+                        }) {
+                            HStack {
+                                Image(systemName: "wrench")
+                                    .font(.system(size: 16))
+                                    .foregroundColor(.gray)
+                                Text("Настроить задачи")
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .background(Color.blue.opacity(0.1))
+                            .cornerRadius(8)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     } else {
-                        NSCursor.pop()
+                        Text("План на сегодня пока пуст")
+                            .font(.title3)
+                            .fontWeight(.semibold)
+
+                        Button(action: {
+                            navigationState = .planToday
+                        }) {
+                            HStack {
+                                Image(systemName: "plus.circle.fill")
+                                Text("Выбрать задачи на сегодня")
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 10)
+                            .background(Color.appAccent.opacity(0.12))
+                            .foregroundColor(.appAccent)
+                            .cornerRadius(10)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+
+                        Button(action: {
+                            navigationState = .configuration
+                        }) {
+                            Text("Редактировать список задач")
+                                .font(.appCaption)
+                                .foregroundColor(.secondaryText)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.appBackground) 
-        } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 5) {
-                    ForEach(timerService.goals) { goal in
-                        GoalCardView(goal: goal, timerService: timerService)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color.appBackground)
+            } else {
+                VStack(spacing: 0) {
+                    Button(action: {
+                        navigationState = .planToday
+                    }) {
+                        HStack {
+                            Image(systemName: "plus.circle.fill")
+                                .imageScale(.medium)
+                            Text("Выбрать или объединить задачи")
+                                .font(.appFont(size: 14, weight: .medium))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(.ultraThinMaterial)
+                        .cornerRadius(10)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundColor(.appAccent)
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 5) {
+                            ForEach(timerService.todayBlocks) { block in
+                                GoalCardView(block: block, timerService: timerService)
+                            }
+                        }
+                        .padding()
                     }
                 }
-                .padding()
+                .background(Color.appBackground)
             }
-            .background(Color.appBackground) 
         }
     }
 }
-
-struct GoalsView_Previews: PreviewProvider {
-    static var previews: some View {
-        let mockTimerService = GoalTimerService()
-        
-        // Add some sample goals through the service
-        let sampleGoals = [
-            Goal(name: "Deep Work", targetDuration: 2 * 3600, elapsedTime: 35 * 60, colorHex: "#5E5CE6", iconName: "moon.fill"),
-            Goal(name: "Reading", targetDuration: 1 * 3600, elapsedTime: 15 * 60, colorHex: "#BF5AF2", iconName: "book.fill"),
-            Goal(name: "Exercise", targetDuration: 45 * 60, elapsedTime: 0, colorHex: "#32ADE6", iconName: "figure.walk")
-        ]
-        mockTimerService.saveGoals(sampleGoals)
-
-        return GoalsView(timerService: mockTimerService, navigationState: .constant(.goals))
-            .frame(width: 320, height: 450)
-            .background(Color.appBackground) 
-    }
-} 

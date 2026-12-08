@@ -23,6 +23,8 @@ struct EditableGoalRowView: View {
                 Circle()
                     .fill(goal.color)
                     .frame(width: 24, height: 24)
+                    .padding(2)
+                    .contentShape(Circle())
                     .onTapGesture {
                         showingColorPicker = true
                     }
@@ -52,6 +54,8 @@ struct EditableGoalRowView: View {
                             Button(action: saveNameChange) {
                                 Image(systemName: "checkmark")
                                     .foregroundColor(.green)
+                                    .frame(width: 28, height: 28)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .transition(.opacity)
@@ -60,6 +64,8 @@ struct EditableGoalRowView: View {
                         Text(goal.name)
                             .font(.appFont(size: 16, weight: .medium))
                             .foregroundColor(.primaryText)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                             .onTapGesture {
                                 editingName = goal.name
                                 isEditingName = true
@@ -83,6 +89,8 @@ struct EditableGoalRowView: View {
                     Image(systemName: "trash")
                         .foregroundColor(.destructiveAction)
                         .opacity(0.7)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

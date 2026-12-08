@@ -1,10 +1,3 @@
-//
-//  TimeCraftTests.swift
-//  TimeCraftTests
-//
-//  Created by Bhrigu Srivastava on 5/6/25.
-//
-
 import Foundation
 import Testing
 @testable import TimeCraft
@@ -38,40 +31,48 @@ struct TimeCraftTests {
         #expect(goal.isCompletedToday == false)
     }
 
-    @Test func stopwatchStartPauseCompleteAndResume() {
+    @Test func combinedBlockStopwatchStartPauseCompleteReset() {
         UserDefaults.standard.removeObject(forKey: "goals")
-        let service = GoalTimerService()
-        service.createNewGoal(name: "Тестовая задача")
+        UserDefaults.standard.removeObject(forKey: "dailyPlans")
 
-        guard let goal = service.goals.first else {
-            Issue.record("Goal should have been created")
+        let service = GoalTimerService()
+        service.createNewGoal(name: "Задача 1")
+        service.createNewGoal(name: "Задача 2")
+
+        let g2 = service.goals[0]
+        let g1 = service.goals[1]
+
+        service.addTodayBlock(from: [g1, g2])
+        guard let block = service.todayBlocks.first else {
+            Issue.record("Daily block should have been created")
             return
         }
 
-        service.startTimer(for: goal.id)
-        #expect(service.activeGoalID == goal.id)
+        #expect(service.displayTitle(for: block) == "Задача 1 + Задача 2")
 
-        service.currentElapsedTimeForActiveGoal = 42
+        service.startTimer(for: block.id)
+        #expect(service.activeBlockID == block.id)
+
+        service.currentElapsedTimeForActiveBlock = 42
         service.pauseTimer()
-        #expect(service.activeGoalID == nil)
-        #expect(service.goal(with: goal.id)?.todayProgress == 42)
-        #expect(service.goal(with: goal.id)?.isCompletedToday == false)
+        #expect(service.activeBlockID == nil)
+        #expect(service.block(with: block.id)?.elapsedTime == 42)
+        #expect(service.goal(with: g1.id)?.todayProgress == 42)
+        #expect(service.goal(with: g2.id)?.todayProgress == 42)
 
-        service.startTimer(for: goal.id)
-        #expect(service.activeGoalID == goal.id)
-        #expect(service.currentElapsedTimeForActiveGoal == 42)
+        service.startTimer(for: block.id)
+        service.currentElapsedTimeForActiveBlock = 90
+        service.completeBlock(for: block.id)
+        #expect(service.block(with: block.id)?.isCompleted == true)
+        #expect(service.goal(with: g1.id)?.todayProgress == 90)
+        #expect(service.goal(with: g2.id)?.todayProgress == 90)
+        #expect(service.goal(with: g1.id)?.isCompletedToday == true)
 
-        service.currentElapsedTimeForActiveGoal = 90
-        service.completeGoal(for: goal.id)
-        #expect(service.activeGoalID == nil)
-        #expect(service.goal(with: goal.id)?.todayProgress == 90)
-        #expect(service.goal(with: goal.id)?.isCompletedToday == true)
-
-        // Resuming a completed task clears completion and keeps recorded time
-        service.startTimer(for: goal.id)
-        #expect(service.activeGoalID == goal.id)
-        #expect(service.currentElapsedTimeForActiveGoal == 90)
-        #expect(service.goal(with: goal.id)?.isCompletedToday == false)
-        service.pauseTimer()
+        service.resetBlock(for: block.id)
+        #expect(service.activeBlockID == nil)
+        #expect(service.block(with: block.id)?.elapsedTime == 0)
+        #expect(service.block(with: block.id)?.isCompleted == false)
+        #expect(service.goal(with: g1.id)?.todayProgress == 0)
+        #expect(service.goal(with: g2.id)?.todayProgress == 0)
     }
 }

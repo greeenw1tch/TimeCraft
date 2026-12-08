@@ -19,6 +19,7 @@ struct ConfigureGoalsView: View {
                 .padding(.vertical, 12)
                 .background(.ultraThinMaterial)
                 .cornerRadius(12)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .foregroundColor(.appAccent)
@@ -61,9 +62,6 @@ struct ConfigureGoalsView: View {
                                 onDelete: {
                                     var currentGoals = timerService.goals
                                     if let foundIndex = currentGoals.firstIndex(where: { $0.id == goal.id }) {
-                                        if timerService.activeGoalID == goal.id {
-                                            timerService.pauseTimer()
-                                        }
                                         currentGoals.remove(at: foundIndex)
                                         timerService.saveGoals(currentGoals)
                                     } else {

@@ -17,52 +17,64 @@ struct ContentView: View {
                     // Configuration button
                     Button(action: { navigationState = .configuration }) {
                         Image(systemName: "wrench.adjustable")
-                            .font(.system(size: 14, weight: .medium))
+                            .font(.system(size: 15, weight: .medium))
+                            .frame(width: 32, height: 32)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PlainButtonStyle())
-                    
+                    .help("Настройка списка задач")
+
                     Spacer()
-                    
+
                     Text("Задачи на сегодня")
                         .font(.system(size: 18, weight: .semibold))
-                    
+
                     Spacer()
-                    
+
                     // Stats button
                     Button(action: { navigationState = .stats }) {
                         Image(systemName: "chart.bar")
-                            .font(.system(size: 14, weight: .medium))
+                            .font(.system(size: 15, weight: .medium))
+                            .frame(width: 32, height: 32)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PlainButtonStyle())
-                    
-                case .configuration, .stats:
-                    // Back button
+                    .help("Статистика")
+
+                case .planToday, .configuration, .stats:
+                    // Back button with generous square hit target
                     Button(action: { navigationState = .goals }) {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 16, weight: .medium))
+                            .frame(width: 32, height: 32)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PlainButtonStyle())
-                    
+                    .help("Назад")
+
                     Spacer()
-                    
+
                     // Title based on current view
-                    Text(navigationState == .configuration ? "Настройка задач" : "Статистика")
+                    Text(headerTitle)
                         .font(.system(size: 18, weight: .semibold))
-                    
+
                     Spacer()
-                    
-                    // Empty view for balance
+
+                    // Empty view matching back button width for centered title
                     Color.clear
-                        .frame(width: 16, height: 16)
+                        .frame(width: 32, height: 32)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
 
             // Content based on navigation state
             switch navigationState {
             case .goals:
                 GoalsView(timerService: timerService, navigationState: $navigationState)
+                    .frame(maxWidth: CGFloat.infinity, maxHeight: CGFloat.infinity)
+            case .planToday:
+                PlanTodayView(timerService: timerService, navigationState: $navigationState)
                     .frame(maxWidth: CGFloat.infinity, maxHeight: CGFloat.infinity)
             case .configuration:
                 ConfigureGoalsView(timerService: timerService)
@@ -74,6 +86,19 @@ struct ContentView: View {
         }
         .background(Color.appBackground) 
         .edgesIgnoringSafeArea(.all)
+    }
+
+    private var headerTitle: String {
+        switch navigationState {
+        case .goals:
+            return "Задачи на сегодня"
+        case .planToday:
+            return "План на сегодня"
+        case .configuration:
+            return "Настройка задач"
+        case .stats:
+            return "Статистика"
+        }
     }
 }
 
