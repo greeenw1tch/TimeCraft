@@ -7,7 +7,7 @@ struct GoalsView: View {
     var body: some View {
         if timerService.goals.isEmpty {
             VStack {
-                Text("No Goals Added")
+                Text("Нет добавленных задач")
                     .font(.title2)
                     .fontWeight(.semibold)
 
@@ -19,7 +19,7 @@ struct GoalsView: View {
                             .resizable()
                             .frame(width: 20, height: 20)
                             .foregroundColor(.gray)
-                        Text("Configure Goals")
+                        Text("Настроить задачи")
                     }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)

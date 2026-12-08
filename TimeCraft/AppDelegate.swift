@@ -20,7 +20,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Menu bar icon with fixed width
         iconItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = iconItem?.button {
-            button.image = NSImage(systemSymbolName: "timer", accessibilityDescription: "Timer")
+            button.image = NSImage(systemSymbolName: "stopwatch", accessibilityDescription: "Секундомер")
             button.target = self
             button.action = #selector(handleStatusItemClick(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -28,7 +28,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         // Create the menu but don't assign it yet
         statusMenu = NSMenu()
-        statusMenu?.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        statusMenu?.addItem(NSMenuItem(title: "Выход", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         
         // A text item will also be created dynamically when a goal is active
         
@@ -58,40 +58,37 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func setupTimerObservers(_ timerService: GoalTimerService) {
-        // Combine active goal ID and elapsed time publishers
-        Publishers.CombineLatest(timerService.$activeGoalID, timerService.$currentElapsedTimeForActiveGoal)
-            .sink { [weak self] (goalID, elapsedTime) in
-                self?.updateMenuBarText(goalID: goalID, elapsedTime: elapsedTime)
+        // Combine active block ID and elapsed time publishers
+        Publishers.CombineLatest(timerService.$activeBlockID, timerService.$currentElapsedTimeForActiveBlock)
+            .sink { [weak self] (blockID, elapsedTime) in
+                self?.updateMenuBarText(blockID: blockID, elapsedTime: elapsedTime)
             }
             .store(in: &cancellables)
     }
 
-    private func updateMenuBarText(goalID: UUID?, elapsedTime: TimeInterval) {
-        if let goalID = goalID, let goal = timerService?.goal(with: goalID) {
+    private func updateMenuBarText(blockID: UUID?, elapsedTime: TimeInterval) {
+        if blockID != nil {
             // Create text item if it doesn't exist
             if textItem == nil {
                 textItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
                 if let textButton = textItem?.button {
+                    textButton.target = self
                     textButton.action = #selector(togglePopover(_:))
                 }
             }
-            
+
             guard let textButton = textItem?.button else { return }
-            
-            // Format elapsed time
-            let hours = Int(elapsedTime) / 3600
-            let minutes = Int(elapsedTime) / 60 % 60
-            let timeString = hours > 0 ? String(format: "%d:%02d", hours, minutes) : String(format: "%d min", minutes)
-            
-            // Truncate goal name if needed (max 15 chars)
-            let truncatedName = goal.name.count > 15 ? 
-                goal.name.prefix(12) + "..." : 
-                goal.name
-            
-            // Set the title
-            textButton.title = "\(truncatedName) (\(timeString))"
+
+            // Format elapsed stopwatch time (HH:MM:SS) with monospaced digits so it never jitters
+            let timeString = formatStopwatchTime(elapsedTime)
+            let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+            textButton.font = font
+            textButton.attributedTitle = NSAttributedString(
+                string: timeString,
+                attributes: [.font: font]
+            )
         } else {
-            // Completely remove the text item when no goal is active
+            // Completely remove the text item when no stopwatch is active
             if let textItem = textItem {
                 NSStatusBar.system.removeStatusItem(textItem)
                 self.textItem = nil

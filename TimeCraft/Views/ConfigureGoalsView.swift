@@ -12,7 +12,7 @@ struct ConfigureGoalsView: View {
                 HStack {
                     Image(systemName: "plus.circle.fill")
                         .imageScale(.medium)
-                    Text("Add New Goal")
+                    Text("Добавить задачу")
                         .font(.appButton)
                 }
                 .frame(maxWidth: .infinity)
@@ -27,7 +27,7 @@ struct ConfigureGoalsView: View {
             // List of goals
             if timerService.goals.isEmpty {
                 VStack {
-                    Text("Add a goal to get started")
+                    Text("Добавьте задачу, чтобы начать")
                         .font(.title2)
                         .fontWeight(.light)
                         .foregroundColor(.gray)
@@ -62,7 +62,7 @@ struct ConfigureGoalsView: View {
                                     var currentGoals = timerService.goals
                                     if let foundIndex = currentGoals.firstIndex(where: { $0.id == goal.id }) {
                                         if timerService.activeGoalID == goal.id {
-                                            timerService.stopTimer()
+                                            timerService.pauseTimer()
                                         }
                                         currentGoals.remove(at: foundIndex)
                                         timerService.saveGoals(currentGoals)
@@ -115,7 +115,7 @@ struct ConfigureGoalsView: View {
                     .foregroundColor(.secondaryText)
 
                 if versionService.hasUpdate {
-                    Text("(Update available)")
+                    Text("(Доступно обновление)")
                         .font(.appCaption)
                         .foregroundColor(.accentColor)
                         .onTapGesture {

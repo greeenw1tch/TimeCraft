@@ -7,11 +7,11 @@ struct StatsView: View {
                 .font(.system(size: 48))
                 .foregroundColor(.gray)
             
-            Text("Coming Soon!")
+            Text("Скоро появится!")
                 .font(.title2)
                 .fontWeight(.semibold)
             
-            Text("Statistics and insights are on the way.")
+            Text("Статистика и аналитика скоро будут добавлены.")
                 .font(.body)
                 .foregroundColor(.gray)
                 .multilineTextAlignment(.center)
@@ -23,7 +23,7 @@ struct StatsView: View {
                 }
             }) {
                 HStack {
-                    Text("👍🏼 this feature on GitHub")
+                    Text("👍🏼 Поддержать на GitHub")
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)

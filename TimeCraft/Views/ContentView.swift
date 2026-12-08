@@ -23,7 +23,7 @@ struct ContentView: View {
                     
                     Spacer()
                     
-                    Text("Today's goals")
+                    Text("Задачи на сегодня")
                         .font(.system(size: 18, weight: .semibold))
                     
                     Spacer()
@@ -46,7 +46,7 @@ struct ContentView: View {
                     Spacer()
                     
                     // Title based on current view
-                    Text(navigationState == .configuration ? "Configure Goals" : "Statistics")
+                    Text(navigationState == .configuration ? "Настройка задач" : "Статистика")
                         .font(.system(size: 18, weight: .semibold))
                     
                     Spacer()
